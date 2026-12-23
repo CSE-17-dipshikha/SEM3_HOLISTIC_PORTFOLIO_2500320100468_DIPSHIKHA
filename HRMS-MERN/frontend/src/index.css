@@ -1118,3 +1118,57 @@ button, input, select {
   border-radius: 50%;
   background: currentColor;
 }
+/* Department Color Badges */
+
+.department-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.department-badge.hr {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.department-badge.it {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.department-badge.finance {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.department-badge.marketing {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.department-badge.sales {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+.department-badge.development,
+.department-badge.engineering {
+  background: #cffafe;
+  color: #0e7490;
+}
+
+.department-badge.operations {
+  background: #fef3c7;
+  color: #a16207;
+}
+
+.department-badge.other {
+  background: #f1f5f9;
+  color: #475569;
+}

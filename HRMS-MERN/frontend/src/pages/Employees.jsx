@@ -33,7 +33,6 @@ function Employees() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
 
-  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
@@ -190,7 +189,6 @@ function Employees() {
     }
   });
 
-  // Pagination calculations
   const totalPages = Math.ceil(sortedEmployees.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = Math.min(startIndex + itemsPerPage, sortedEmployees.length);
@@ -201,7 +199,6 @@ function Employees() {
     setCurrentPage(Math.max(1, Math.min(page, totalPages || 1)));
   };
 
-  // CSV Export
   const handleExportCSV = () => {
     if (sortedEmployees.length === 0) {
       alert('No employees available to export!');
@@ -250,7 +247,6 @@ function Employees() {
     URL.revokeObjectURL(url);
   };
 
-  // Filter and search handlers
   const handleSearch = (value) => {
     setSearch(value);
     setCurrentPage(1);
@@ -276,7 +272,6 @@ function Employees() {
     setCurrentPage(1);
   };
 
-  // Keep page valid after deletion or filtering
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
       setCurrentPage(totalPages);
@@ -285,13 +280,38 @@ function Employees() {
     }
   }, [totalPages, currentPage]);
 
-  // Reusable status badge
+  // Status Badge
   const StatusBadge = ({ status }) => (
     <span className={`employee-status-badge ${status === 'Active' ? 'active' : 'inactive'}`}>
       <span className="status-dot"></span>
       {status || 'Inactive'}
     </span>
   );
+
+  // Department Badge
+  const DepartmentBadge = ({ department }) => {
+    const departmentName = (department || 'Other').trim();
+    const normalized = departmentName.toLowerCase();
+
+    const departmentColors = {
+      hr: 'hr',
+      it: 'it',
+      finance: 'finance',
+      marketing: 'marketing',
+      sales: 'sales',
+      development: 'development',
+      engineering: 'engineering',
+      operations: 'operations'
+    };
+
+    const badgeClass = departmentColors[normalized] || 'other';
+
+    return (
+      <span className={`department-badge ${badgeClass}`}>
+        {departmentName}
+      </span>
+    );
+  };
 
   return (
     <div className="page employees-page">
@@ -352,7 +372,7 @@ function Employees() {
             <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" required />
             <input name="department" value={form.department} onChange={handleChange} placeholder="Department" required />
             <input name="designation" value={form.designation} onChange={handleChange} placeholder="Designation" required />
-            <input name="salary" type="number" value={form.salary} onChange={handleChange} placeholder="Salary" required />
+            <input name="salary" type="number" min="0" value={form.salary} onChange={handleChange} placeholder="Salary" required />
 
             <select name="status" value={form.status} onChange={handleChange}>
               <option value="Active">Active</option>
@@ -450,9 +470,14 @@ function Employees() {
                     <td>{emp.name}</td>
                     <td>{emp.email}</td>
                     <td>{emp.phone}</td>
-                    <td>{emp.department}</td>
+
+                    <td>
+                      <DepartmentBadge department={emp.department} />
+                    </td>
+
                     <td>{emp.designation}</td>
                     <td>{formatSalary(emp.salary)}</td>
+
                     <td>
                       <StatusBadge status={emp.status} />
                     </td>
@@ -496,7 +521,7 @@ function Employees() {
             )}
           </div>
 
-          {/* Pagination Controls */}
+          {/* Pagination */}
           {sortedEmployees.length > 0 && (
             <div className="pagination-container">
 
@@ -595,7 +620,9 @@ function Employees() {
 
                 <div>
                   <span>Department</span>
-                  <strong>{selectedEmployee.department || 'N/A'}</strong>
+                  <strong>
+                    <DepartmentBadge department={selectedEmployee.department} />
+                  </strong>
                 </div>
 
                 <div>
