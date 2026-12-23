@@ -304,3 +304,24 @@ header {
         font-size: 12px;
     }
 }
+/* Search Bar Enhancement */
+
+.search_bar {
+    border: 1px solid transparent;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.search_bar:focus-within {
+    border: 1px solid #ff3f6c;
+    box-shadow: 0 0 6px rgba(255, 63, 108, 0.2);
+}
+
+.search_input {
+    outline: none;
+    padding: 0 10px;
+}
+
+.search_input::placeholder {
+    color: #94969f;
+}
