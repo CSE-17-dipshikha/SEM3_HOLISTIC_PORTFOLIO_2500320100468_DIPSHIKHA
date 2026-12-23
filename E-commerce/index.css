@@ -236,3 +236,71 @@ header {
 .category_heading {
     line-height: 1.4;
 }
+
+/* Improved Mobile Responsive Design */
+
+@media screen and (max-width: 600px) {
+
+    header {
+        height: auto;
+        padding: 15px 10px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .myntra_home {
+        height: 38px;
+    }
+
+    .nav_bar {
+        min-width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav_bar a {
+        font-size: 11px;
+        padding: 8px 0;
+    }
+
+    .search_bar {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .action_bar {
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .banner_container {
+        margin: 20px 0;
+    }
+
+    .category_heading {
+        font-size: 1.1em;
+        margin: 25px 12px 10px;
+        letter-spacing: 0.1em;
+    }
+
+    .category_items {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .sale_item {
+        width: 46%;
+    }
+
+    .footer_container {
+        flex-direction: column;
+        padding: 25px;
+        gap: 25px;
+    }
+
+    .copyright {
+        text-align: center;
+        font-size: 12px;
+    }
+}
