@@ -11,6 +11,7 @@ import {
 function Employees() {
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('name-asc');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -143,243 +144,140 @@ function Employees() {
       .includes(search.toLowerCase())
   );
 
-  return (
-    <div>
-      <div className="welcome-section">
-        <div>
-          <h2>Employee Management</h2>
-          <p>Manage your organization's employees.</p>
-        </div>
+  // Sort employees
+    // Sort employees
+  const sortedEmployees = [...filteredEmployees].sort((a, b) => {
+    switch (sortBy) {
+      case 'name-desc':
+        return b.name.localeCompare(a.name);
 
+      case 'salary-low':
+        return Number(a.salary) - Number(b.salary);
+
+      case 'salary-high':
+        return Number(b.salary) - Number(a.salary);
+
+      default:
+        return a.name.localeCompare(b.name);
+    }
+  });
+
+  return (
+    <div className="page employees-page">
+      <div className="page-header">
+        <h1>Employees</h1>
         <button
+          type="button"
           className="primary-btn"
           onClick={() => {
             resetForm();
             setShowForm(true);
           }}
-          type="button"
         >
           <FaPlus /> Add Employee
         </button>
       </div>
 
-      <div className="content-card">
+      {error && <div className="alert alert-error">{error}</div>}
 
-        <div className="employee-toolbar">
-          <h5>All Employees ({employees.length})</h5>
-
-          <div className="search-box">
-            <FaSearch />
-
-            <input
-              type="text"
-              placeholder="Search employees..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+      {showForm && (
+        <form className="employee-form" onSubmit={handleSubmit}>
+          <div className="form-grid">
+            <input name="name" value={form.name} onChange={handleChange} placeholder="Name" required />
+            <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" required />
+            <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" required />
+            <input name="department" value={form.department} onChange={handleChange} placeholder="Department" required />
+            <input name="designation" value={form.designation} onChange={handleChange} placeholder="Designation" required />
+            <input name="salary" type="number" value={form.salary} onChange={handleChange} placeholder="Salary" required />
+            <select name="status" value={form.status} onChange={handleChange}>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
           </div>
 
-          <button
-            className="primary-btn"
-            onClick={loadEmployees}
-            disabled={loading}
-            type="button"
-          >
-            <FaSync /> {loading ? 'Refreshing...' : 'Refresh'}
-          </button>
+          <div className="form-actions">
+            <button type="submit" className="primary-btn" disabled={saving}>
+              {saving ? 'Saving...' : editId !== null ? 'Update Employee' : 'Add Employee'}
+            </button>
+            <button type="button" className="secondary-btn" onClick={resetForm}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="table-toolbar">
+        <div className="search-box">
+          <FaSearch />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search employees"
+          />
         </div>
 
-        {error && (
-          <div className="alert alert-danger">
-            {error}
-          </div>
-        )}
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="name-asc">Name (A-Z)</option>
+          <option value="name-desc">Name (Z-A)</option>
+          <option value="salary-low">Salary (Low-High)</option>
+          <option value="salary-high">Salary (High-Low)</option>
+        </select>
 
-        {showForm && (
-          <form onSubmit={handleSubmit} className="employee-form">
+        <button type="button" className="icon-btn" onClick={loadEmployees} title="Refresh">
+          <FaSync />
+        </button>
+      </div>
 
-            <h5>
-              {editId !== null ? 'Edit Employee' : 'Add New Employee'}
-            </h5>
-
-            <div className="form-grid">
-
-              <input
-                name="name"
-                placeholder="Full Name"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
-
-              <input
-                name="email"
-                type="email"
-                placeholder="Email Address"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
-
-              <input
-                name="phone"
-                placeholder="Phone Number"
-                value={form.phone}
-                onChange={handleChange}
-                required
-              />
-
-              <input
-                name="department"
-                placeholder="Department"
-                value={form.department}
-                onChange={handleChange}
-                required
-              />
-
-              <input
-                name="designation"
-                placeholder="Designation"
-                value={form.designation}
-                onChange={handleChange}
-                required
-              />
-
-              <input
-                name="salary"
-                type="number"
-                min="0"
-                placeholder="Monthly Salary"
-                value={form.salary}
-                onChange={handleChange}
-                required
-              />
-
-              <select
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-
-            </div>
-
-            <div className="form-actions">
-
-              <button
-                type="submit"
-                className="primary-btn"
-                disabled={saving}
-              >
-                {saving
-                  ? 'Saving...'
-                  : editId !== null
-                    ? 'Update Employee'
-                    : 'Save Employee'}
-              </button>
-
-              <button
-                type="button"
-                className="cancel-btn"
-                onClick={resetForm}
-                disabled={saving}
-              >
-                Cancel
-              </button>
-
-            </div>
-          </form>
-        )}
-
+      {loading ? (
+        <p>Loading employees...</p>
+      ) : (
         <div className="table-responsive">
-
-          <table className="table employee-table">
-
+          <table>
             <thead>
               <tr>
-                <th>NAME</th>
-                <th>EMAIL</th>
-                <th>PHONE</th>
-                <th>DEPARTMENT</th>
-                <th>DESIGNATION</th>
-                <th>SALARY</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-
             <tbody>
-
-              {loading ? (
-                <tr>
-                  <td colSpan="8" className="text-center py-4">
-                    Loading employees...
+              {sortedEmployees.map((emp) => (
+                <tr key={emp._id}>
+                  <td>{emp.name}</td>
+                  <td>{emp.email}</td>
+                  <td>{emp.phone}</td>
+                  <td>{emp.department}</td>
+                  <td>{emp.designation}</td>
+                  <td>{emp.salary}</td>
+                  <td>{emp.status}</td>
+                  <td>
+                    <button type="button" className="icon-btn" onClick={() => handleEdit(emp)} title="Edit">
+                      <FaEdit />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      onClick={() => handleDelete(emp._id)}
+                      disabled={deletingId === emp._id}
+                      title="Delete"
+                    >
+                      <FaTrash />
+                    </button>
                   </td>
                 </tr>
-              ) : (
-                <>
-                  {filteredEmployees.map((emp) => (
-                    <tr key={emp._id}>
-
-                      <td><strong>{emp.name}</strong></td>
-                      <td>{emp.email}</td>
-                      <td>{emp.phone}</td>
-                      <td>{emp.department}</td>
-                      <td>{emp.designation}</td>
-
-                      <td>
-                        ₹{Number(emp.salary).toLocaleString('en-IN')}
-                      </td>
-
-                      <td>
-                        <span className={
-                          emp.status === 'Active'
-                            ? 'status-active'
-                            : 'status-leave'
-                        }>
-                          {emp.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <button
-                          className="action-btn edit-btn"
-                          onClick={() => handleEdit(emp)}
-                          type="button"
-                        >
-                          <FaEdit />
-                        </button>
-
-                        <button
-                          className="action-btn delete-btn"
-                          onClick={() => handleDelete(emp._id)}
-                          disabled={deletingId === emp._id}
-                          type="button"
-                        >
-                          {deletingId === emp._id ? '...' : <FaTrash />}
-                        </button>
-                      </td>
-
-                    </tr>
-                  ))}
-
-                  {filteredEmployees.length === 0 && (
-                    <tr>
-                      <td colSpan="8" className="text-center py-4">
-                        No employees found. Click Add Employee to create one.
-                      </td>
-                    </tr>
-                  )}
-                </>
-              )}
-
+              ))}
             </tbody>
           </table>
 
+          {sortedEmployees.length === 0 && <p>No employees found.</p>}
         </div>
-      </div>
+      )}
     </div>
   );
 }
