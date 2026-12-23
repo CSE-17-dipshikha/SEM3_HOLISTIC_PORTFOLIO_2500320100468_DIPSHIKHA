@@ -163,3 +163,42 @@ header {
     border-bottom: 4px solid #ff3f6c;
     transform: translateY(-2px);
 }
+ /* Responsive Design */
+@media screen and (max-width: 768px) {
+    header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 15px;
+        gap: 15px;
+    }
+
+    .logo_container,
+    .action_bar {
+        margin: 0;
+    }
+
+    .nav_bar {
+        min-width: 100%;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .search_bar {
+        width: 100%;
+    }
+
+    .category_heading {
+        font-size: 1.2em;
+        margin: 30px 15px 15px;
+    }
+
+    .sale_item {
+        width: 45%;
+    }
+
+    .footer_container {
+        flex-wrap: wrap;
+        gap: 25px;
+    }
+}
+
