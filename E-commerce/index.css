@@ -423,3 +423,26 @@ html {
 .nav_bar a:hover::after {
     width: 100%;
 }
+/* Back To Top Button */
+.back_to_top {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 45px;
+    height: 45px;
+    background-color: #ff3f6c;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: 0.3s ease;
+    z-index: 1000;
+}
+
+.back_to_top:hover {
+    background-color: #131921;
+    transform: translateY(-5px);
+}
