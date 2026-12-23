@@ -153,3 +153,13 @@ header {
     transform: scale(1.05);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
+/* Navbar Smooth Hover Effect */
+.nav_bar a {
+    transition: all 0.3s ease;
+}
+
+.nav_bar a:hover {
+    color: #ff3f6c;
+    border-bottom: 4px solid #ff3f6c;
+    transform: translateY(-2px);
+}
