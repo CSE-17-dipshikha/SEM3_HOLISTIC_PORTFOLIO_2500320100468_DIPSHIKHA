@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FaPlus, FaSearch, FaEdit, FaTrash } from 'react-icons/fa';
+import { FaPlus, FaSearch, FaEdit, FaTrash, FaSync } from 'react-icons/fa';
 
 import {
   getEmployees,
@@ -15,6 +15,7 @@ function Employees() {
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
@@ -121,11 +122,16 @@ function Employees() {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this employee?')) {
       try {
+        setDeletingId(id);
         setError('');
+
         await deleteEmployee(id);
         await loadEmployees();
+
       } catch (err) {
         setError(err.message || 'Unable to delete employee');
+      } finally {
+        setDeletingId(null);
       }
     }
   };
@@ -151,6 +157,7 @@ function Employees() {
             resetForm();
             setShowForm(true);
           }}
+          type="button"
         >
           <FaPlus /> Add Employee
         </button>
@@ -171,6 +178,15 @@ function Employees() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+
+          <button
+            className="primary-btn"
+            onClick={loadEmployees}
+            disabled={loading}
+            type="button"
+          >
+            <FaSync /> {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
 
         {error && (
@@ -331,6 +347,7 @@ function Employees() {
                         <button
                           className="action-btn edit-btn"
                           onClick={() => handleEdit(emp)}
+                          type="button"
                         >
                           <FaEdit />
                         </button>
@@ -338,8 +355,10 @@ function Employees() {
                         <button
                           className="action-btn delete-btn"
                           onClick={() => handleDelete(emp._id)}
+                          disabled={deletingId === emp._id}
+                          type="button"
                         >
-                          <FaTrash />
+                          {deletingId === emp._id ? '...' : <FaTrash />}
                         </button>
                       </td>
 
