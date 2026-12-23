@@ -212,4 +212,12 @@ header {
     filter: brightness(1.05);
 }
 
+/* Footer Link Hover Effect */
+.footer_column a {
+    transition: color 0.3s ease, padding-left 0.3s ease;
+}
 
+.footer_column a:hover {
+    color: #ff3f6c;
+    padding-left: 6px;
+}
