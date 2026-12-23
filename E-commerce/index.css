@@ -399,3 +399,27 @@ html {
     transform: scale(1.04);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
+/* Navbar Link Underline Animation */
+.nav_bar a {
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.nav_bar a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 0;
+    height: 3px;
+    background-color: #ff3f6c;
+    transition: width 0.3s ease;
+}
+
+.nav_bar a:hover {
+    color: #ff3f6c;
+}
+
+.nav_bar a:hover::after {
+    width: 100%;
+}
