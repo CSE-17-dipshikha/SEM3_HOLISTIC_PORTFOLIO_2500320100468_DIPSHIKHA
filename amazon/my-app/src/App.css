@@ -1,4 +1,4 @@
-{
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -10,7 +10,7 @@
   min-height: 100vh;
 }
 
-/* ================= NAVBAR ================= */
+/* NAVBAR */
 .navbar {
   background-color: #131921;
   color: white;
@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 
-/* ================= HERO ================= */
+/* HERO */
 .hero {
   background: linear-gradient(to right, #ff9900, #ffb84d);
   text-align: center;
@@ -66,7 +66,25 @@
   font-size: 28px;
 }
 
-/* ================= PRODUCTS GRID ================= */
+/* SEARCH RESULTS */
+.products-section {
+  padding: 10px;
+}
+
+.results-count {
+  padding: 10px 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+  color: #666;
+}
+
+/* PRODUCTS GRID */
 .products {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -92,18 +110,32 @@
   height: 160px;
   object-fit: cover;
   border-radius: 6px;
+  cursor: pointer;
+}
+
+.card h3 {
+  margin: 10px 0;
 }
 
 .card button {
   margin-top: 6px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   background: #ff9900;
   border: none;
   cursor: pointer;
   border-radius: 5px;
 }
 
-/* ================= CENTER PAGES ================= */
+/* BUTTON HOVER */
+button {
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+/* CENTER PAGES */
 .center {
   text-align: center;
   padding: 20px;
@@ -124,64 +156,45 @@
   cursor: pointer;
 }
 
-/* ================= CART ================= */
+/* CART */
 .cart-item {
   background: white;
   margin: 10px auto;
-  padding: 10px;
-  width: 300px;
-  border-radius: 5px;
+  padding: 15px;
+  width: 350px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
-/* ================= FOOTER ================= */
-.footer {
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 10px 0;
+}
+
+.quantity-controls button {
   background: #131921;
   color: white;
-  text-align: center;
-  padding: 15px;
-  margin-top: 20px;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 12px;
+  cursor: pointer;
 }
 
-/* ================= RESPONSIVE DESIGN ================= */
-
-/* 📱 Tablet */
-@media (max-width: 1024px) {
-  .products {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.quantity-controls span {
+  font-weight: bold;
+  font-size: 18px;
 }
 
-/* 📱 Mobile Large */
-@media (max-width: 768px) {
-  .products {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .navbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .navbar input {
-    width: 100%;
-  }
-
-  .nav-right {
-    justify-content: center;
-  }
+.cart-item button {
+  padding: 6px 12px;
+  margin: 4px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #ff9900;
 }
 
-/* 📱 Mobile Small */
-@media (max-width: 480px) {
-  .products {
-    grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 20px;
-  }
-
-  .cart-item {
-    width: 90%;
-  }
-}
+/*

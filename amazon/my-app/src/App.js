@@ -12,13 +12,50 @@ export default function App() {
 
   // ADD TO CART
   const addToCart = (product) => {
-    setCart((prevCart) => [...prevCart, product]);
-    alert("Product added to cart!");
+    setCart((prevCart) => {
+      const existing = prevCart.find((item) => item.id === product.id);
+
+      if (existing) {
+        return prevCart.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [...prevCart, { ...product, quantity: 1 }];
+    });
   };
 
   // REMOVE FROM CART
   const removeFromCart = (id) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
+    setCart((prevCart) =>
+      prevCart.filter((item) => item.id !== id)
+    );
+  };
+
+  // INCREASE QUANTITY
+  const increaseQuantity = (id) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
+  };
+
+  // DECREASE QUANTITY
+  const decreaseQuantity = (id) => {
+    setCart((prevCart) =>
+      prevCart
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
   };
 
   // LOGIN
@@ -48,9 +85,15 @@ export default function App() {
     return matchesCategory && matchesSearch;
   });
 
+  // TOTAL ITEMS
+  const totalItems = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
   // TOTAL PRICE
   const totalPrice = cart.reduce(
-    (sum, item) => sum + item.price,
+    (sum, item) => sum + item.price * item.quantity,
     0
   );
 
@@ -81,7 +124,7 @@ export default function App() {
 
         <div className="nav-right">
           <button onClick={() => setPage("cart")}>
-            Cart ({cart.length})
+            Cart ({totalItems})
           </button>
 
           <button onClick={() => setPage("checkout")}>
@@ -134,7 +177,6 @@ export default function App() {
           </div>
 
           <div className="products-section">
-
             <p className="results-count">
               {filteredProducts.length} products found
             </p>
@@ -143,7 +185,6 @@ export default function App() {
               {filteredProducts.length > 0 ? (
                 filteredProducts.map((p) => (
                   <div className="card" key={p.id}>
-
                     <img
                       src={p.image}
                       alt={p.name}
@@ -154,15 +195,12 @@ export default function App() {
                     />
 
                     <h3>{p.name}</h3>
-
                     <p>⭐ {p.rating}</p>
-
                     <p>₹{p.price}</p>
 
                     <button onClick={() => addToCart(p)}>
                       Add to Cart
                     </button>
-
                   </div>
                 ))
               ) : (
@@ -184,9 +222,7 @@ export default function App() {
           />
 
           <h2>{selectedProduct.name}</h2>
-
           <p>⭐ {selectedProduct.rating}</p>
-
           <p>₹{selectedProduct.price}</p>
 
           <button onClick={() => addToCart(selectedProduct)}>
@@ -207,22 +243,39 @@ export default function App() {
           {cart.length === 0 ? (
             <p>Cart is empty</p>
           ) : (
-            cart.map((item, index) => (
-              <div key={`${item.id}-${index}`} className="cart-item">
-
+            cart.map((item) => (
+              <div key={item.id} className="cart-item">
                 <p>
                   {item.name} - ₹{item.price}
                 </p>
 
-                <button onClick={() => removeFromCart(index)}>
+                <div className="quantity-controls">
+                  <button onClick={() => decreaseQuantity(item.id)}>
+                    -
+                  </button>
+
+                  <span>{item.quantity}</span>
+
+                  <button onClick={() => increaseQuantity(item.id)}>
+                    +
+                  </button>
+                </div>
+
+                <p>Subtotal: ₹{item.price * item.quantity}</p>
+
+                <button onClick={() => removeFromCart(item.id)}>
                   Remove
                 </button>
-
               </div>
             ))
           )}
 
+          <h3>Total Items: {totalItems}</h3>
           <h3>Total Price: ₹{totalPrice}</h3>
+
+          <button onClick={() => setPage("home")}>
+            Continue Shopping
+          </button>
         </div>
       )}
 
@@ -231,7 +284,7 @@ export default function App() {
         <div className="center">
           <h2>Checkout</h2>
 
-          <p>Total Items: {cart.length}</p>
+          <p>Total Items: {totalItems}</p>
 
           <h3>Total Price: ₹{totalPrice}</h3>
 
