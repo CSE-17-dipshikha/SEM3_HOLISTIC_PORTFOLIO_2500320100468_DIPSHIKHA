@@ -464,3 +464,12 @@ html {
 .banner_container {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
 }
+/* Logo Hover Effect */
+.myntra_home {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.myntra_home:hover {
+    transform: scale(1.08);
+}
