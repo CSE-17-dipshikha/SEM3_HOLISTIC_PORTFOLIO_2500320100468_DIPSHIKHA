@@ -7,7 +7,9 @@ import {
   FaSync,
   FaDownload,
   FaEye,
-  FaTimes
+  FaTimes,
+  FaChevronLeft,
+  FaChevronRight
 } from 'react-icons/fa';
 
 import {
@@ -30,6 +32,10 @@ function Employees() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
 
   const [form, setForm] = useState({
     name: '',
@@ -116,6 +122,7 @@ function Employees() {
       }
 
       await loadEmployees();
+      setCurrentPage(1);
       resetForm();
     } catch (err) {
       setError(err.message || 'Unable to save employee');
@@ -183,6 +190,17 @@ function Employees() {
     }
   });
 
+  // Pagination calculations
+  const totalPages = Math.ceil(sortedEmployees.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, sortedEmployees.length);
+
+  const currentEmployees = sortedEmployees.slice(startIndex, endIndex);
+
+  const changePage = (page) => {
+    setCurrentPage(Math.max(1, Math.min(page, totalPages || 1)));
+  };
+
   // Export employees to CSV
   const handleExportCSV = () => {
     if (sortedEmployees.length === 0) {
@@ -231,6 +249,41 @@ function Employees() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
+
+  // Reset page when filters or search change
+  const handleSearch = (value) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  const handleDepartmentFilter = (value) => {
+    setSelectedDepartment(value);
+    setCurrentPage(1);
+  };
+
+  const handleStatusFilter = (value) => {
+    setSelectedStatus(value);
+    setCurrentPage(1);
+  };
+
+  const handleSort = (value) => {
+    setSortBy(value);
+    setCurrentPage(1);
+  };
+
+  const handleItemsPerPage = (value) => {
+    setItemsPerPage(Number(value));
+    setCurrentPage(1);
+  };
+
+  // Keep page valid after deletion or filtering
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    } else if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [totalPages, currentPage]);
 
   return (
     <div className="page employees-page">
@@ -318,14 +371,14 @@ function Employees() {
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search employees"
           />
         </div>
 
         <select
           value={selectedDepartment}
-          onChange={(e) => setSelectedDepartment(e.target.value)}
+          onChange={(e) => handleDepartmentFilter(e.target.value)}
         >
           <option value="All">All Departments</option>
           {departments.map((department) => (
@@ -337,14 +390,14 @@ function Employees() {
 
         <select
           value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
+          onChange={(e) => handleStatusFilter(e.target.value)}
         >
           <option value="All">All Status</option>
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         </select>
 
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        <select value={sortBy} onChange={(e) => handleSort(e.target.value)}>
           <option value="name-asc">Name (A-Z)</option>
           <option value="name-desc">Name (Z-A)</option>
           <option value="salary-low">Salary (Low-High)</option>
@@ -365,70 +418,123 @@ function Employees() {
       {loading ? (
         <p>Loading employees...</p>
       ) : (
-        <div className="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Department</th>
-                <th>Designation</th>
-                <th>Salary</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {sortedEmployees.map((emp) => (
-                <tr key={emp._id}>
-                  <td>{emp.name}</td>
-                  <td>{emp.email}</td>
-                  <td>{emp.phone}</td>
-                  <td>{emp.department}</td>
-                  <td>{emp.designation}</td>
-                  <td>{formatSalary(emp.salary)}</td>
-                  <td>{emp.status}</td>
-
-                  <td>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      onClick={() => setSelectedEmployee(emp)}
-                      title="View Profile"
-                    >
-                      <FaEye />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      onClick={() => handleEdit(emp)}
-                      title="Edit"
-                    >
-                      <FaEdit />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="icon-btn danger"
-                      onClick={() => handleDelete(emp._id)}
-                      disabled={deletingId === emp._id}
-                      title="Delete"
-                    >
-                      <FaTrash />
-                    </button>
-                  </td>
+        <>
+          <div className="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Department</th>
+                  <th>Designation</th>
+                  <th>Salary</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
 
-          {sortedEmployees.length === 0 && (
-            <p>No employees found.</p>
+              <tbody>
+                {currentEmployees.map((emp) => (
+                  <tr key={emp._id}>
+                    <td>{emp.name}</td>
+                    <td>{emp.email}</td>
+                    <td>{emp.phone}</td>
+                    <td>{emp.department}</td>
+                    <td>{emp.designation}</td>
+                    <td>{formatSalary(emp.salary)}</td>
+                    <td>{emp.status}</td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => setSelectedEmployee(emp)}
+                        title="View Profile"
+                      >
+                        <FaEye />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => handleEdit(emp)}
+                        title="Edit"
+                      >
+                        <FaEdit />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        onClick={() => handleDelete(emp._id)}
+                        disabled={deletingId === emp._id}
+                        title="Delete"
+                      >
+                        <FaTrash />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {sortedEmployees.length === 0 && (
+              <p>No employees found.</p>
+            )}
+          </div>
+
+          {/* Pagination Controls */}
+          {sortedEmployees.length > 0 && (
+            <div className="pagination-container">
+
+              <div className="pagination-info">
+                Showing <strong>{startIndex + 1}</strong> to{' '}
+                <strong>{endIndex}</strong> of{' '}
+                <strong>{sortedEmployees.length}</strong> employees
+              </div>
+
+              <div className="pagination-size">
+                <label htmlFor="itemsPerPage">Rows per page:</label>
+
+                <select
+                  id="itemsPerPage"
+                  value={itemsPerPage}
+                  onChange={(e) => handleItemsPerPage(e.target.value)}
+                >
+                  <option value="5">5</option>
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                </select>
+              </div>
+
+              <div className="pagination-buttons">
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  onClick={() => changePage(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
+                  <FaChevronLeft /> Previous
+                </button>
+
+                <span className="page-number">
+                  Page {currentPage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  onClick={() => changePage(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                >
+                  Next <FaChevronRight />
+                </button>
+              </div>
+
+            </div>
           )}
-        </div>
+        </>
       )}
 
       {/* Employee Profile Modal */}
