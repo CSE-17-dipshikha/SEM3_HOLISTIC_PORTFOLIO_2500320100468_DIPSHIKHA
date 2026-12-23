@@ -12,6 +12,7 @@ function Employees() {
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
+  const [selectedDepartment, setSelectedDepartment] = useState('All');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +48,15 @@ function Employees() {
   useEffect(() => {
     loadEmployees();
   }, []);
+
+  // Get unique departments
+  const departments = [
+    ...new Set(
+      employees
+        .map((emp) => emp.department)
+        .filter(Boolean)
+    )
+  ].sort();
 
   // Handle form input changes
   const handleChange = (e) => {
@@ -137,15 +147,21 @@ function Employees() {
     }
   };
 
-  // Search employees
-  const filteredEmployees = employees.filter((emp) =>
-    `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  // Search and department filter
+  const filteredEmployees = employees.filter((emp) => {
+    const matchesSearch =
+      `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+    const matchesDepartment =
+      selectedDepartment === 'All' ||
+      emp.department === selectedDepartment;
+
+    return matchesSearch && matchesDepartment;
+  });
 
   // Sort employees
-    // Sort employees
   const sortedEmployees = [...filteredEmployees].sort((a, b) => {
     switch (sortBy) {
       case 'name-desc':
@@ -164,8 +180,10 @@ function Employees() {
 
   return (
     <div className="page employees-page">
+
       <div className="page-header">
         <h1>Employees</h1>
+
         <button
           type="button"
           className="primary-btn"
@@ -183,22 +201,31 @@ function Employees() {
       {showForm && (
         <form className="employee-form" onSubmit={handleSubmit}>
           <div className="form-grid">
+
             <input name="name" value={form.name} onChange={handleChange} placeholder="Name" required />
+
             <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" required />
+
             <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" required />
+
             <input name="department" value={form.department} onChange={handleChange} placeholder="Department" required />
+
             <input name="designation" value={form.designation} onChange={handleChange} placeholder="Designation" required />
+
             <input name="salary" type="number" value={form.salary} onChange={handleChange} placeholder="Salary" required />
+
             <select name="status" value={form.status} onChange={handleChange}>
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
             </select>
+
           </div>
 
           <div className="form-actions">
             <button type="submit" className="primary-btn" disabled={saving}>
               {saving ? 'Saving...' : editId !== null ? 'Update Employee' : 'Add Employee'}
             </button>
+
             <button type="button" className="secondary-btn" onClick={resetForm}>
               Cancel
             </button>
@@ -206,9 +233,12 @@ function Employees() {
         </form>
       )}
 
+      {/* Search, Department Filter and Sorting */}
       <div className="table-toolbar">
+
         <div className="search-box">
           <FaSearch />
+
           <input
             type="search"
             value={search}
@@ -217,22 +247,48 @@ function Employees() {
           />
         </div>
 
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        {/* Department Filter */}
+        <select
+          value={selectedDepartment}
+          onChange={(e) => setSelectedDepartment(e.target.value)}
+        >
+          <option value="All">All Departments</option>
+
+          {departments.map((department) => (
+            <option key={department} value={department}>
+              {department}
+            </option>
+          ))}
+        </select>
+
+        {/* Sorting */}
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
           <option value="name-asc">Name (A-Z)</option>
           <option value="name-desc">Name (Z-A)</option>
           <option value="salary-low">Salary (Low-High)</option>
           <option value="salary-high">Salary (High-Low)</option>
         </select>
 
-        <button type="button" className="icon-btn" onClick={loadEmployees} title="Refresh">
+        {/* Refresh */}
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={loadEmployees}
+          title="Refresh"
+        >
           <FaSync />
         </button>
+
       </div>
 
       {loading ? (
         <p>Loading employees...</p>
       ) : (
         <div className="table-responsive">
+
           <table>
             <thead>
               <tr>
@@ -246,6 +302,7 @@ function Employees() {
                 <th>Actions</th>
               </tr>
             </thead>
+
             <tbody>
               {sortedEmployees.map((emp) => (
                 <tr key={emp._id}>
@@ -256,10 +313,17 @@ function Employees() {
                   <td>{emp.designation}</td>
                   <td>{emp.salary}</td>
                   <td>{emp.status}</td>
+
                   <td>
-                    <button type="button" className="icon-btn" onClick={() => handleEdit(emp)} title="Edit">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => handleEdit(emp)}
+                      title="Edit"
+                    >
                       <FaEdit />
                     </button>
+
                     <button
                       type="button"
                       className="icon-btn danger"
@@ -275,9 +339,13 @@ function Employees() {
             </tbody>
           </table>
 
-          {sortedEmployees.length === 0 && <p>No employees found.</p>}
+          {sortedEmployees.length === 0 && (
+            <p>No employees found.</p>
+          )}
+
         </div>
       )}
+
     </div>
   );
 }
