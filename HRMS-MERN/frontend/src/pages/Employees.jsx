@@ -126,13 +126,13 @@ function Employees() {
 
   const handleEdit = (emp) => {
     setForm({
-      name: emp.name,
-      email: emp.email,
-      phone: emp.phone,
-      department: emp.department,
-      designation: emp.designation,
-      salary: emp.salary,
-      status: emp.status
+      name: emp.name || '',
+      email: emp.email || '',
+      phone: emp.phone || '',
+      department: emp.department || '',
+      designation: emp.designation || '',
+      salary: emp.salary ?? '',
+      status: emp.status || 'Active'
     });
 
     setEditId(emp._id);
@@ -146,6 +146,7 @@ function Employees() {
         setError('');
         await deleteEmployee(id);
         await loadEmployees();
+        setSelectedEmployee(null);
       } catch (err) {
         setError(err.message || 'Unable to delete employee');
       } finally {
@@ -496,10 +497,21 @@ function Employees() {
             <div className="employee-modal-footer">
               <button
                 type="button"
-                className="primary-btn"
+                className="secondary-btn"
                 onClick={() => setSelectedEmployee(null)}
               >
                 Close
+              </button>
+
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={() => {
+                  handleEdit(selectedEmployee);
+                  setSelectedEmployee(null);
+                }}
+              >
+                <FaEdit /> Edit Profile
               </button>
             </div>
           </div>
