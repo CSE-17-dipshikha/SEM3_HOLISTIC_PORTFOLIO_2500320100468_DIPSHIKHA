@@ -376,3 +376,16 @@ html {
 .category_heading:hover {
     color: #ff3f6c;
 }
+/* Smooth Scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Better section heading appearance */
+.category_heading {
+    transition: color 0.3s ease;
+}
+
+.category_heading:hover {
+    color: #ff3f6c;
+}
