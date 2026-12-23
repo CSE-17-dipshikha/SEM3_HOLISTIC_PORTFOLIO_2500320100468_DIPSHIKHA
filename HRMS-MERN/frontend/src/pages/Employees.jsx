@@ -5,7 +5,9 @@ import {
   FaEdit,
   FaTrash,
   FaSync,
-  FaDownload
+  FaDownload,
+  FaEye,
+  FaTimes
 } from 'react-icons/fa';
 
 import {
@@ -23,6 +25,7 @@ function Employees() {
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -42,7 +45,6 @@ function Employees() {
     try {
       setLoading(true);
       setError('');
-
       const data = await getEmployees();
       setEmployees(data);
     } catch (err) {
@@ -65,20 +67,12 @@ function Employees() {
   };
 
   const departments = [
-    ...new Set(
-      employees.map((emp) => emp.department).filter(Boolean)
-    )
+    ...new Set(employees.map((emp) => emp.department).filter(Boolean))
   ].sort();
 
   const totalCount = employees.length;
-
-  const activeCount = employees.filter(
-    (emp) => emp.status === 'Active'
-  ).length;
-
-  const inactiveCount = employees.filter(
-    (emp) => emp.status === 'Inactive'
-  ).length;
+  const activeCount = employees.filter((emp) => emp.status === 'Active').length;
+  const inactiveCount = employees.filter((emp) => emp.status === 'Inactive').length;
 
   const handleChange = (e) => {
     setForm({
@@ -104,7 +98,6 @@ function Employees() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (saving) return;
 
     try {
@@ -124,7 +117,6 @@ function Employees() {
 
       await loadEmployees();
       resetForm();
-
     } catch (err) {
       setError(err.message || 'Unable to save employee');
     } finally {
@@ -152,10 +144,8 @@ function Employees() {
       try {
         setDeletingId(id);
         setError('');
-
         await deleteEmployee(id);
         await loadEmployees();
-
       } catch (err) {
         setError(err.message || 'Unable to delete employee');
       } finally {
@@ -171,12 +161,10 @@ function Employees() {
         .includes(search.toLowerCase());
 
     const matchesDepartment =
-      selectedDepartment === 'All' ||
-      emp.department === selectedDepartment;
+      selectedDepartment === 'All' || emp.department === selectedDepartment;
 
     const matchesStatus =
-      selectedStatus === 'All' ||
-      emp.status === selectedStatus;
+      selectedStatus === 'All' || emp.status === selectedStatus;
 
     return matchesSearch && matchesDepartment && matchesStatus;
   });
@@ -185,13 +173,10 @@ function Employees() {
     switch (sortBy) {
       case 'name-desc':
         return b.name.localeCompare(a.name);
-
       case 'salary-low':
         return Number(a.salary) - Number(b.salary);
-
       case 'salary-high':
         return Number(b.salary) - Number(a.salary);
-
       default:
         return a.name.localeCompare(b.name);
     }
@@ -205,13 +190,8 @@ function Employees() {
     }
 
     const headers = [
-      'Name',
-      'Email',
-      'Phone',
-      'Department',
-      'Designation',
-      'Salary',
-      'Status'
+      'Name', 'Email', 'Phone', 'Department',
+      'Designation', 'Salary', 'Status'
     ];
 
     const rows = sortedEmployees.map((emp) => [
@@ -248,7 +228,6 @@ function Employees() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
     URL.revokeObjectURL(url);
   };
 
@@ -259,7 +238,6 @@ function Employees() {
         <h1>Employees</h1>
 
         <div className="d-flex gap-2 flex-wrap">
-
           <button
             type="button"
             className="secondary-btn"
@@ -278,19 +256,15 @@ function Employees() {
           >
             <FaPlus /> Add Employee
           </button>
-
         </div>
       </div>
 
       {error && (
-        <div className="alert alert-error">
-          {error}
-        </div>
+        <div className="alert alert-error">{error}</div>
       )}
 
-      {/* Employee Summary Cards */}
+      {/* Summary Cards */}
       <div className="employee-summary">
-
         <div className="summary-box">
           <h3>{totalCount}</h3>
           <p>Total Employees</p>
@@ -305,35 +279,26 @@ function Employees() {
           <h3>{inactiveCount}</h3>
           <p>Inactive Employees</p>
         </div>
-
       </div>
 
       {/* Employee Form */}
       {showForm && (
         <form className="employee-form" onSubmit={handleSubmit}>
           <div className="form-grid">
-
             <input name="name" value={form.name} onChange={handleChange} placeholder="Name" required />
-
             <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" required />
-
             <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone" required />
-
             <input name="department" value={form.department} onChange={handleChange} placeholder="Department" required />
-
             <input name="designation" value={form.designation} onChange={handleChange} placeholder="Designation" required />
-
             <input name="salary" type="number" value={form.salary} onChange={handleChange} placeholder="Salary" required />
 
             <select name="status" value={form.status} onChange={handleChange}>
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
             </select>
-
           </div>
 
           <div className="form-actions">
-
             <button type="submit" className="primary-btn" disabled={saving}>
               {saving ? 'Saving...' : editId !== null ? 'Update Employee' : 'Add Employee'}
             </button>
@@ -341,17 +306,14 @@ function Employees() {
             <button type="button" className="secondary-btn" onClick={resetForm}>
               Cancel
             </button>
-
           </div>
         </form>
       )}
 
       {/* Search and Filters */}
       <div className="table-toolbar">
-
         <div className="search-box">
           <FaSearch />
-
           <input
             type="search"
             value={search}
@@ -365,7 +327,6 @@ function Employees() {
           onChange={(e) => setSelectedDepartment(e.target.value)}
         >
           <option value="All">All Departments</option>
-
           {departments.map((department) => (
             <option key={department} value={department}>
               {department}
@@ -382,10 +343,7 @@ function Employees() {
           <option value="Inactive">Inactive</option>
         </select>
 
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-        >
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
           <option value="name-asc">Name (A-Z)</option>
           <option value="name-desc">Name (Z-A)</option>
           <option value="salary-low">Salary (Low-High)</option>
@@ -400,7 +358,6 @@ function Employees() {
         >
           <FaSync />
         </button>
-
       </div>
 
       {/* Employee Table */}
@@ -408,7 +365,6 @@ function Employees() {
         <p>Loading employees...</p>
       ) : (
         <div className="table-responsive">
-
           <table>
             <thead>
               <tr>
@@ -438,6 +394,15 @@ function Employees() {
                     <button
                       type="button"
                       className="icon-btn"
+                      onClick={() => setSelectedEmployee(emp)}
+                      title="View Profile"
+                    >
+                      <FaEye />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="icon-btn"
                       onClick={() => handleEdit(emp)}
                       title="Edit"
                     >
@@ -462,7 +427,82 @@ function Employees() {
           {sortedEmployees.length === 0 && (
             <p>No employees found.</p>
           )}
+        </div>
+      )}
 
+      {/* Employee Profile Modal */}
+      {selectedEmployee && (
+        <div
+          className="employee-modal-overlay"
+          onClick={() => setSelectedEmployee(null)}
+        >
+          <div
+            className="employee-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="employee-modal-header">
+              <h2>Employee Profile</h2>
+
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setSelectedEmployee(null)}
+                title="Close"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="employee-profile-content">
+              <div className="employee-avatar">
+                {selectedEmployee.name?.charAt(0).toUpperCase()}
+              </div>
+
+              <h3>{selectedEmployee.name}</h3>
+              <p>{selectedEmployee.designation}</p>
+
+              <span className={`profile-status ${selectedEmployee.status === 'Active' ? 'active' : 'inactive'}`}>
+                {selectedEmployee.status}
+              </span>
+
+              <div className="profile-details">
+                <div>
+                  <span>Email</span>
+                  <strong>{selectedEmployee.email || 'N/A'}</strong>
+                </div>
+
+                <div>
+                  <span>Phone</span>
+                  <strong>{selectedEmployee.phone || 'N/A'}</strong>
+                </div>
+
+                <div>
+                  <span>Department</span>
+                  <strong>{selectedEmployee.department || 'N/A'}</strong>
+                </div>
+
+                <div>
+                  <span>Designation</span>
+                  <strong>{selectedEmployee.designation || 'N/A'}</strong>
+                </div>
+
+                <div>
+                  <span>Salary</span>
+                  <strong>{formatSalary(selectedEmployee.salary)}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="employee-modal-footer">
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={() => setSelectedEmployee(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
