@@ -14,6 +14,7 @@ function Employees() {
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
@@ -45,6 +46,7 @@ function Employees() {
     loadEmployees();
   }, []);
 
+  // Handle form input changes
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -52,6 +54,7 @@ function Employees() {
     });
   };
 
+  // Reset form
   const resetForm = () => {
     setForm({
       name: '',
@@ -71,7 +74,10 @@ function Employees() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (saving) return;
+
     try {
+      setSaving(true);
       setError('');
 
       const employeeData = {
@@ -90,6 +96,8 @@ function Employees() {
 
     } catch (err) {
       setError(err.message || 'Unable to save employee');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -244,14 +252,23 @@ function Employees() {
 
             <div className="form-actions">
 
-              <button type="submit" className="primary-btn">
-                {editId !== null ? 'Update Employee' : 'Save Employee'}
+              <button
+                type="submit"
+                className="primary-btn"
+                disabled={saving}
+              >
+                {saving
+                  ? 'Saving...'
+                  : editId !== null
+                    ? 'Update Employee'
+                    : 'Save Employee'}
               </button>
 
               <button
                 type="button"
                 className="cancel-btn"
                 onClick={resetForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -312,36 +329,34 @@ function Employees() {
 
                       <td>
                         <button
+                          type="button"
                           className="action-btn edit-btn"
                           onClick={() => handleEdit(emp)}
                         >
                           <FaEdit />
                         </button>
-
                         <button
+                          type="button"
                           className="action-btn delete-btn"
                           onClick={() => handleDelete(emp._id)}
                         >
                           <FaTrash />
                         </button>
                       </td>
-
                     </tr>
                   ))}
 
                   {filteredEmployees.length === 0 && (
                     <tr>
                       <td colSpan="8" className="text-center py-4">
-                        No employees found. Click Add Employee to create one.
+                        No employees found.
                       </td>
                     </tr>
                   )}
                 </>
               )}
-
             </tbody>
           </table>
-
         </div>
       </div>
     </div>
