@@ -363,3 +363,16 @@ button:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
+/* Smooth Page Scrolling */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.category_heading {
+    transition: color 0.3s ease;
+}
+
+.category_heading:hover {
+    color: #ff3f6c;
+}
