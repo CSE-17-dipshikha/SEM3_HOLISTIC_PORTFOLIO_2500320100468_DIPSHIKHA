@@ -389,3 +389,13 @@ html {
 .category_heading:hover {
     color: #ff3f6c;
 }
+/* Category Image Shadow Effect */
+.sale_item {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 8px;
+}
+
+.sale_item:hover {
+    transform: scale(1.04);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
