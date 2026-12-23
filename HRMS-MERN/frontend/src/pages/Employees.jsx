@@ -49,6 +49,14 @@ function Employees() {
     loadEmployees();
   }, []);
 
+  const formatSalary = (salary) => {
+    return Number(salary || 0).toLocaleString('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    });
+  };
+
   const departments = [
     ...new Set(
       employees.map((emp) => emp.department).filter(Boolean)
@@ -349,7 +357,7 @@ function Employees() {
                   <td>{emp.phone}</td>
                   <td>{emp.department}</td>
                   <td>{emp.designation}</td>
-                  <td>{emp.salary}</td>
+                  <td>{formatSalary(emp.salary)}</td>
                   <td>{emp.status}</td>
 
                   <td>
