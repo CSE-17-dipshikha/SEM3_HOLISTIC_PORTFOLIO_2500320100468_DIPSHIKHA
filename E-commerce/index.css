@@ -473,3 +473,13 @@ html {
 .myntra_home:hover {
     transform: scale(1.08);
 }
+/* Action Bar Icons Hover Effect */
+.action_container {
+    cursor: pointer;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.action_container:hover {
+    color: #ff3f6c;
+    transform: translateY(-3px);
+}
