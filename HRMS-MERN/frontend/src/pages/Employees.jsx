@@ -31,7 +31,6 @@ function Employees() {
     status: 'Active'
   });
 
-  // Load employees
   const loadEmployees = async () => {
     try {
       setLoading(true);
@@ -50,14 +49,22 @@ function Employees() {
     loadEmployees();
   }, []);
 
-  // Unique departments
   const departments = [
     ...new Set(
       employees.map((emp) => emp.department).filter(Boolean)
     )
   ].sort();
 
-  // Handle form changes
+  const totalCount = employees.length;
+
+  const activeCount = employees.filter(
+    (emp) => emp.status === 'Active'
+  ).length;
+
+  const inactiveCount = employees.filter(
+    (emp) => emp.status === 'Inactive'
+  ).length;
+
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -65,7 +72,6 @@ function Employees() {
     });
   };
 
-  // Reset form
   const resetForm = () => {
     setForm({
       name: '',
@@ -81,7 +87,6 @@ function Employees() {
     setShowForm(false);
   };
 
-  // Add or update employee
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -112,7 +117,6 @@ function Employees() {
     }
   };
 
-  // Edit employee
   const handleEdit = (emp) => {
     setForm({
       name: emp.name,
@@ -128,7 +132,6 @@ function Employees() {
     setShowForm(true);
   };
 
-  // Delete employee
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this employee?')) {
       try {
@@ -146,7 +149,6 @@ function Employees() {
     }
   };
 
-  // Search and filters
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
       `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
@@ -164,7 +166,6 @@ function Employees() {
     return matchesSearch && matchesDepartment && matchesStatus;
   });
 
-  // Sort employees
   const sortedEmployees = [...filteredEmployees].sort((a, b) => {
     switch (sortBy) {
       case 'name-desc':
@@ -199,8 +200,33 @@ function Employees() {
         </button>
       </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
+      {error && (
+        <div className="alert alert-error">
+          {error}
+        </div>
+      )}
 
+      {/* Employee Summary Cards */}
+      <div className="employee-summary">
+
+        <div className="summary-box">
+          <h3>{totalCount}</h3>
+          <p>Total Employees</p>
+        </div>
+
+        <div className="summary-box active">
+          <h3>{activeCount}</h3>
+          <p>Active Employees</p>
+        </div>
+
+        <div className="summary-box inactive">
+          <h3>{inactiveCount}</h3>
+          <p>Inactive Employees</p>
+        </div>
+
+      </div>
+
+      {/* Employee Form */}
       {showForm && (
         <form className="employee-form" onSubmit={handleSubmit}>
           <div className="form-grid">
@@ -225,6 +251,7 @@ function Employees() {
           </div>
 
           <div className="form-actions">
+
             <button type="submit" className="primary-btn" disabled={saving}>
               {saving ? 'Saving...' : editId !== null ? 'Update Employee' : 'Add Employee'}
             </button>
@@ -232,11 +259,12 @@ function Employees() {
             <button type="button" className="secondary-btn" onClick={resetForm}>
               Cancel
             </button>
+
           </div>
         </form>
       )}
 
-      {/* Search, Department, Status Filter and Sorting */}
+      {/* Search and Filters */}
       <div className="table-toolbar">
 
         <div className="search-box">
@@ -250,7 +278,6 @@ function Employees() {
           />
         </div>
 
-        {/* Department Filter */}
         <select
           value={selectedDepartment}
           onChange={(e) => setSelectedDepartment(e.target.value)}
@@ -264,7 +291,6 @@ function Employees() {
           ))}
         </select>
 
-        {/* Status Filter */}
         <select
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
@@ -274,7 +300,6 @@ function Employees() {
           <option value="Inactive">Inactive</option>
         </select>
 
-        {/* Sorting */}
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
@@ -285,7 +310,6 @@ function Employees() {
           <option value="salary-high">Salary (High-Low)</option>
         </select>
 
-        {/* Refresh */}
         <button
           type="button"
           className="icon-btn"
@@ -297,6 +321,7 @@ function Employees() {
 
       </div>
 
+      {/* Employee Table */}
       {loading ? (
         <p>Loading employees...</p>
       ) : (

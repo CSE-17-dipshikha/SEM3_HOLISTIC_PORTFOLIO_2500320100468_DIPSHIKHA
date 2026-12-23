@@ -851,3 +851,43 @@ button, input, select {
   border-radius: 20px;
   transition: width 0.5s ease;
 }
+/* Employee Summary Cards */
+
+.employee-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.summary-box {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  border-left: 5px solid #2563eb;
+}
+
+.summary-box h3 {
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+
+.summary-box p {
+  color: #64748b;
+  margin: 0;
+}
+
+.summary-box.active {
+  border-left-color: #16a34a;
+}
+
+.summary-box.inactive {
+  border-left-color: #ef4444;
+}
+
+@media (max-width: 600px) {
+  .employee-summary {
+    grid-template-columns: 1fr;
+  }
+}
