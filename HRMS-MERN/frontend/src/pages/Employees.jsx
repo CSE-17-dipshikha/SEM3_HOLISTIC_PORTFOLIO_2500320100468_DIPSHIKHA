@@ -1,15 +1,20 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaPlus, FaSearch, FaEdit, FaTrash } from 'react-icons/fa';
 
-function Employees() {
-  const [employees, setEmployees] = useState(() => {
-    return JSON.parse(localStorage.getItem('hrms_employees') || '[]');
-  });
+import {
+  getEmployees,
+  createEmployee,
+  updateEmployee,
+  deleteEmployee
+} from '../services/employeeService';
 
+function Employees() {
+  const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [form, setForm] = useState({
     name: '',
@@ -21,32 +26,30 @@ function Employees() {
     status: 'Active'
   });
 
-  const saveEmployees = (data) => {
-    setEmployees(data);
-    localStorage.setItem('hrms_employees', JSON.stringify(data));
+  // Load employees from MongoDB
+  const loadEmployees = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const data = await getEmployees();
+      setEmployees(data);
+    } catch (err) {
+      setError(err.message || 'Unable to load employees');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    loadEmployees();
+  }, []);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (editId !== null) {
-      const updated = employees.map((emp) =>
-        emp.id === editId ? { ...form, id: editId } : emp
-      );
-      saveEmployees(updated);
-    } else {
-      const newEmployee = {
-        ...form,
-        id: Date.now()
-      };
-      saveEmployees([...employees, newEmployee]);
-    }
-
-    resetForm();
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
   };
 
   const resetForm = () => {
@@ -59,10 +62,38 @@ function Employees() {
       salary: '',
       status: 'Active'
     });
+
     setEditId(null);
     setShowForm(false);
   };
 
+  // Add or update employee
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setError('');
+
+      const employeeData = {
+        ...form,
+        salary: Number(form.salary)
+      };
+
+      if (editId !== null) {
+        await updateEmployee(editId, employeeData);
+      } else {
+        await createEmployee(employeeData);
+      }
+
+      await loadEmployees();
+      resetForm();
+
+    } catch (err) {
+      setError(err.message || 'Unable to save employee');
+    }
+  };
+
+  // Edit employee
   const handleEdit = (emp) => {
     setForm({
       name: emp.name,
@@ -73,16 +104,25 @@ function Employees() {
       salary: emp.salary,
       status: emp.status
     });
-    setEditId(emp.id);
+
+    setEditId(emp._id);
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
+  // Delete employee
+  const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this employee?')) {
-      saveEmployees(employees.filter((emp) => emp.id !== id));
+      try {
+        setError('');
+        await deleteEmployee(id);
+        await loadEmployees();
+      } catch (err) {
+        setError(err.message || 'Unable to delete employee');
+      }
     }
   };
 
+  // Search employees
   const filteredEmployees = employees.filter((emp) =>
     `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
       .toLowerCase()
@@ -109,11 +149,13 @@ function Employees() {
       </div>
 
       <div className="content-card">
+
         <div className="employee-toolbar">
           <h5>All Employees ({employees.length})</h5>
 
           <div className="search-box">
             <FaSearch />
+
             <input
               type="text"
               placeholder="Search employees..."
@@ -123,11 +165,21 @@ function Employees() {
           </div>
         </div>
 
+        {error && (
+          <div className="alert alert-danger">
+            {error}
+          </div>
+        )}
+
         {showForm && (
           <form onSubmit={handleSubmit} className="employee-form">
-            <h5>{editId !== null ? 'Edit Employee' : 'Add New Employee'}</h5>
+
+            <h5>
+              {editId !== null ? 'Edit Employee' : 'Add New Employee'}
+            </h5>
 
             <div className="form-grid">
+
               <input
                 name="name"
                 placeholder="Full Name"
@@ -187,9 +239,11 @@ function Employees() {
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
               </select>
+
             </div>
 
             <div className="form-actions">
+
               <button type="submit" className="primary-btn">
                 {editId !== null ? 'Update Employee' : 'Save Employee'}
               </button>
@@ -201,12 +255,15 @@ function Employees() {
               >
                 Cancel
               </button>
+
             </div>
           </form>
         )}
 
         <div className="table-responsive">
+
           <table className="table employee-table">
+
             <thead>
               <tr>
                 <th>NAME</th>
@@ -221,40 +278,70 @@ function Employees() {
             </thead>
 
             <tbody>
-              {filteredEmployees.map((emp) => (
-                <tr key={emp.id}>
-                  <td><strong>{emp.name}</strong></td>
-                  <td>{emp.email}</td>
-                  <td>{emp.phone}</td>
-                  <td>{emp.department}</td>
-                  <td>{emp.designation}</td>
-                  <td>₹{Number(emp.salary).toLocaleString('en-IN')}</td>
-                  <td>
-                    <span className={emp.status === 'Active' ? 'status-active' : 'status-leave'}>
-                      {emp.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button className="action-btn edit-btn" onClick={() => handleEdit(emp)}>
-                      <FaEdit />
-                    </button>
 
-                    <button className="action-btn delete-btn" onClick={() => handleDelete(emp.id)}>
-                      <FaTrash />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredEmployees.length === 0 && (
+              {loading ? (
                 <tr>
                   <td colSpan="8" className="text-center py-4">
-                    No employees found. Click Add Employee to create one.
+                    Loading employees...
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {filteredEmployees.map((emp) => (
+                    <tr key={emp._id}>
+
+                      <td><strong>{emp.name}</strong></td>
+                      <td>{emp.email}</td>
+                      <td>{emp.phone}</td>
+                      <td>{emp.department}</td>
+                      <td>{emp.designation}</td>
+
+                      <td>
+                        ₹{Number(emp.salary).toLocaleString('en-IN')}
+                      </td>
+
+                      <td>
+                        <span className={
+                          emp.status === 'Active'
+                            ? 'status-active'
+                            : 'status-leave'
+                        }>
+                          {emp.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          className="action-btn edit-btn"
+                          onClick={() => handleEdit(emp)}
+                        >
+                          <FaEdit />
+                        </button>
+
+                        <button
+                          className="action-btn delete-btn"
+                          onClick={() => handleDelete(emp._id)}
+                        >
+                          <FaTrash />
+                        </button>
+                      </td>
+
+                    </tr>
+                  ))}
+
+                  {filteredEmployees.length === 0 && (
+                    <tr>
+                      <td colSpan="8" className="text-center py-4">
+                        No employees found. Click Add Employee to create one.
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
+
             </tbody>
           </table>
+
         </div>
       </div>
     </div>
