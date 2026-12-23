@@ -423,6 +423,7 @@ function Employees() {
             <table>
               <thead>
                 <tr>
+                  <th>S.No.</th>
                   <th>Name</th>
                   <th>Email</th>
                   <th>Phone</th>
@@ -435,8 +436,9 @@ function Employees() {
               </thead>
 
               <tbody>
-                {currentEmployees.map((emp) => (
+                {currentEmployees.map((emp, index) => (
                   <tr key={emp._id}>
+                    <td>{startIndex + index + 1}</td>
                     <td>{emp.name}</td>
                     <td>{emp.email}</td>
                     <td>{emp.phone}</td>
