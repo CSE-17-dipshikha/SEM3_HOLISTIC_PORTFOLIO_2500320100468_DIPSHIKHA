@@ -42,6 +42,14 @@ function Dashboard() {
     (emp) => emp.status === 'Inactive'
   ).length;
 
+  const activePercentage = totalEmployees
+    ? Math.round((activeEmployees / totalEmployees) * 100)
+    : 0;
+
+  const inactivePercentage = totalEmployees
+    ? Math.round((inactiveEmployees / totalEmployees) * 100)
+    : 0;
+
   const departments = new Set(
     employees.map((emp) => emp.department).filter(Boolean)
   ).size;
@@ -121,6 +129,36 @@ function Dashboard() {
 
           </div>
 
+          {/* Employee Status Progress */}
+          <div className="dashboard-section">
+            <h2>Employee Status Overview</h2>
+
+            <div className="status-progress-info">
+              <span>Active Employees</span>
+              <strong>{activePercentage}%</strong>
+            </div>
+
+            <div className="status-progress-track">
+              <div
+                className="status-progress-active"
+                style={{ width: `${activePercentage}%` }}
+              ></div>
+            </div>
+
+            <div className="status-progress-info">
+              <span>Inactive Employees</span>
+              <strong>{inactivePercentage}%</strong>
+            </div>
+
+            <div className="status-progress-track">
+              <div
+                className="status-progress-inactive"
+                style={{ width: `${inactivePercentage}%` }}
+              ></div>
+            </div>
+          </div>
+
+          {/* Recent Employees */}
           <div className="dashboard-section">
             <h2>Recent Employees</h2>
 

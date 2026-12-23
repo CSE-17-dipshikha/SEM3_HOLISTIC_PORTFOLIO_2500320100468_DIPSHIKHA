@@ -819,4 +819,35 @@ button, input, select {
     width: 110px;
     height: 110px;
   }
+}/* Employee Status Progress */
+
+.status-progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status-progress-track {
+  width: 100%;
+  height: 12px;
+  background: #e5e7eb;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.status-progress-active {
+  height: 100%;
+  background: #16a34a;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+.status-progress-inactive {
+  height: 100%;
+  background: #ef4444;
+  border-radius: 20px;
+  transition: width 0.5s ease;
 }
