@@ -329,34 +329,36 @@ function Employees() {
 
                       <td>
                         <button
-                          type="button"
                           className="action-btn edit-btn"
                           onClick={() => handleEdit(emp)}
                         >
                           <FaEdit />
                         </button>
+
                         <button
-                          type="button"
                           className="action-btn delete-btn"
                           onClick={() => handleDelete(emp._id)}
                         >
                           <FaTrash />
                         </button>
                       </td>
+
                     </tr>
                   ))}
 
                   {filteredEmployees.length === 0 && (
                     <tr>
                       <td colSpan="8" className="text-center py-4">
-                        No employees found.
+                        No employees found. Click Add Employee to create one.
                       </td>
                     </tr>
                   )}
                 </>
               )}
+
             </tbody>
           </table>
+
         </div>
       </div>
     </div>
