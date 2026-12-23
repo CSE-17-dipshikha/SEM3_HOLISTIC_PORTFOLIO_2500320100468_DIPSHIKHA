@@ -1089,3 +1089,32 @@ button, input, select {
     justify-content: center;
   }
 }
+/* Employee Status Badges */
+
+.employee-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.employee-status-badge.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.employee-status-badge.inactive {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}

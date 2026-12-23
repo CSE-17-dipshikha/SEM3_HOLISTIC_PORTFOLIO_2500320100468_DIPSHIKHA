@@ -33,7 +33,7 @@ function Employees() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
 
-  // Pagination states
+  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
@@ -201,7 +201,7 @@ function Employees() {
     setCurrentPage(Math.max(1, Math.min(page, totalPages || 1)));
   };
 
-  // Export employees to CSV
+  // CSV Export
   const handleExportCSV = () => {
     if (sortedEmployees.length === 0) {
       alert('No employees available to export!');
@@ -250,7 +250,7 @@ function Employees() {
     URL.revokeObjectURL(url);
   };
 
-  // Reset page when filters or search change
+  // Filter and search handlers
   const handleSearch = (value) => {
     setSearch(value);
     setCurrentPage(1);
@@ -284,6 +284,14 @@ function Employees() {
       setCurrentPage(1);
     }
   }, [totalPages, currentPage]);
+
+  // Reusable status badge
+  const StatusBadge = ({ status }) => (
+    <span className={`employee-status-badge ${status === 'Active' ? 'active' : 'inactive'}`}>
+      <span className="status-dot"></span>
+      {status || 'Inactive'}
+    </span>
+  );
 
   return (
     <div className="page employees-page">
@@ -445,7 +453,9 @@ function Employees() {
                     <td>{emp.department}</td>
                     <td>{emp.designation}</td>
                     <td>{formatSalary(emp.salary)}</td>
-                    <td>{emp.status}</td>
+                    <td>
+                      <StatusBadge status={emp.status} />
+                    </td>
 
                     <td>
                       <button
@@ -570,9 +580,7 @@ function Employees() {
               <h3>{selectedEmployee.name}</h3>
               <p>{selectedEmployee.designation}</p>
 
-              <span className={`profile-status ${selectedEmployee.status === 'Active' ? 'active' : 'inactive'}`}>
-                {selectedEmployee.status}
-              </span>
+              <StatusBadge status={selectedEmployee.status} />
 
               <div className="profile-details">
                 <div>
