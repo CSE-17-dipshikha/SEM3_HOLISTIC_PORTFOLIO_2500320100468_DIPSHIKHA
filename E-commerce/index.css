@@ -325,3 +325,18 @@ header {
 .search_input::placeholder {
     color: #94969f;
 }
+/* Footer Design Enhancement */
+
+.footer_container {
+    border-top: 1px solid #eaeaec;
+    gap: 30px;
+}
+
+.footer_column h3 {
+    letter-spacing: 0.5px;
+}
+
+.footer_column a:hover {
+    color: #ff3f6c;
+    transform: translateX(4px);
+}
