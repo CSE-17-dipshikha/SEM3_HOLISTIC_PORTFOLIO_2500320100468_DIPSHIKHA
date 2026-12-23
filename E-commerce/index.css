@@ -201,4 +201,15 @@ header {
         gap: 25px;
     }
 }
+ /* Product Image Styling */
+.sale_item {
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.sale_item:hover {
+    filter: brightness(1.05);
+}
+
 
