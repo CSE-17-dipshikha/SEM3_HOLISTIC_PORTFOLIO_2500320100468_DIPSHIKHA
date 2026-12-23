@@ -13,6 +13,7 @@ function Employees() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
   const [selectedDepartment, setSelectedDepartment] = useState('All');
+  const [selectedStatus, setSelectedStatus] = useState('All');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +31,7 @@ function Employees() {
     status: 'Active'
   });
 
-  // Load employees from MongoDB
+  // Load employees
   const loadEmployees = async () => {
     try {
       setLoading(true);
@@ -49,16 +50,14 @@ function Employees() {
     loadEmployees();
   }, []);
 
-  // Get unique departments
+  // Unique departments
   const departments = [
     ...new Set(
-      employees
-        .map((emp) => emp.department)
-        .filter(Boolean)
+      employees.map((emp) => emp.department).filter(Boolean)
     )
   ].sort();
 
-  // Handle form input changes
+  // Handle form changes
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -147,7 +146,7 @@ function Employees() {
     }
   };
 
-  // Search and department filter
+  // Search and filters
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
       `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
@@ -158,7 +157,11 @@ function Employees() {
       selectedDepartment === 'All' ||
       emp.department === selectedDepartment;
 
-    return matchesSearch && matchesDepartment;
+    const matchesStatus =
+      selectedStatus === 'All' ||
+      emp.status === selectedStatus;
+
+    return matchesSearch && matchesDepartment && matchesStatus;
   });
 
   // Sort employees
@@ -233,7 +236,7 @@ function Employees() {
         </form>
       )}
 
-      {/* Search, Department Filter and Sorting */}
+      {/* Search, Department, Status Filter and Sorting */}
       <div className="table-toolbar">
 
         <div className="search-box">
@@ -259,6 +262,16 @@ function Employees() {
               {department}
             </option>
           ))}
+        </select>
+
+        {/* Status Filter */}
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+        >
+          <option value="All">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
         </select>
 
         {/* Sorting */}
