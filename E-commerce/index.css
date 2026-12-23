@@ -340,3 +340,13 @@ header {
     color: #ff3f6c;
     transform: translateX(4px);
 }
+/* Category Image Hover Enhancement */
+
+.category_items img {
+    transition: transform 0.4s ease;
+    cursor: pointer;
+}
+
+.category_items img:hover {
+    transform: scale(1.07);
+}
