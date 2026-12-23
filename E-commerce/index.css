@@ -221,3 +221,18 @@ header {
     color: #ff3f6c;
     padding-left: 6px;
 }
+/* Category Section Enhancement */
+.category_items {
+    gap: 15px;
+    padding: 15px 20px;
+}
+
+.category_items a {
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.category_heading {
+    line-height: 1.4;
+}
