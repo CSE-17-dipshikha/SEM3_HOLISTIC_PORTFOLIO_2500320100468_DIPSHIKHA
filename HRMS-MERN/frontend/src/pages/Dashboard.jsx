@@ -20,7 +20,7 @@ function Dashboard() {
       setError('');
 
       const data = await getEmployees();
-      setEmployees(data);
+      setEmployees(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message || 'Unable to load dashboard data');
     } finally {
@@ -35,11 +35,11 @@ function Dashboard() {
   const totalEmployees = employees.length;
 
   const activeEmployees = employees.filter(
-    (emp) => emp.status === 'Active'
+    (emp) => emp.status?.toLowerCase() === 'active'
   ).length;
 
   const inactiveEmployees = employees.filter(
-    (emp) => emp.status === 'Inactive'
+    (emp) => emp.status?.toLowerCase() === 'inactive'
   ).length;
 
   const activePercentage = totalEmployees
@@ -50,9 +50,16 @@ function Dashboard() {
     ? Math.round((inactiveEmployees / totalEmployees) * 100)
     : 0;
 
-  const departments = new Set(
-    employees.map((emp) => emp.department).filter(Boolean)
-  ).size;
+  const departmentCounts = employees.reduce((acc, emp) => {
+    const department = emp.department?.trim() || 'Other';
+    acc[department] = (acc[department] || 0) + 1;
+    return acc;
+  }, {});
+
+  const departmentList = Object.entries(departmentCounts)
+    .sort((a, b) => b[1] - a[1]);
+
+  const departments = departmentList.length;
 
   const cards = [
     {
@@ -81,6 +88,16 @@ function Dashboard() {
     }
   ];
 
+  const departmentColors = [
+    '#6366f1',
+    '#10b981',
+    '#f59e0b',
+    '#ec4899',
+    '#06b6d4',
+    '#8b5cf6',
+    '#ef4444'
+  ];
+
   return (
     <div className="page dashboard-page">
 
@@ -94,8 +111,9 @@ function Dashboard() {
           className="primary-btn"
           onClick={loadDashboard}
           type="button"
+          disabled={loading}
         >
-          <FaChartLine /> Refresh
+          <FaChartLine /> {loading ? 'Loading...' : 'Refresh'}
         </button>
       </div>
 
@@ -109,8 +127,8 @@ function Dashboard() {
         <p>Loading dashboard...</p>
       ) : (
         <>
+          {/* Dashboard Summary Cards */}
           <div className="dashboard-cards">
-
             {cards.map((card, index) => (
               <div
                 className={`dashboard-card ${card.className}`}
@@ -126,36 +144,79 @@ function Dashboard() {
                 </div>
               </div>
             ))}
-
           </div>
 
-          {/* Employee Status Progress */}
+          {/* Employee Status Overview */}
           <div className="dashboard-section">
             <h2>Employee Status Overview</h2>
 
             <div className="status-progress-info">
               <span>Active Employees</span>
-              <strong>{activePercentage}%</strong>
+              <strong>{activePercentage}% ({activeEmployees})</strong>
             </div>
 
             <div className="status-progress-track">
               <div
                 className="status-progress-active"
                 style={{ width: `${activePercentage}%` }}
-              ></div>
+              />
             </div>
 
             <div className="status-progress-info">
               <span>Inactive Employees</span>
-              <strong>{inactivePercentage}%</strong>
+              <strong>{inactivePercentage}% ({inactiveEmployees})</strong>
             </div>
 
             <div className="status-progress-track">
               <div
                 className="status-progress-inactive"
                 style={{ width: `${inactivePercentage}%` }}
-              ></div>
+              />
             </div>
+          </div>
+
+          {/* Department-wise Employee Count */}
+          <div className="dashboard-section department-overview">
+            <div className="section-heading">
+              <div>
+                <h2>Department-wise Employees</h2>
+                <p>Employee distribution across departments</p>
+              </div>
+              <FaBuilding className="section-icon" />
+            </div>
+
+            {departmentList.length === 0 ? (
+              <p>No department data available.</p>
+            ) : (
+              <div className="department-list">
+                {departmentList.map(([department, count], index) => {
+                  const percentage = totalEmployees
+                    ? Math.round((count / totalEmployees) * 100)
+                    : 0;
+
+                  return (
+                    <div className="department-item" key={department}>
+                      <div className="department-info">
+                        <strong>{department}</strong>
+                        <span>
+                          {count} {count === 1 ? 'Employee' : 'Employees'} ({percentage}%)
+                        </span>
+                      </div>
+
+                      <div className="department-progress-track">
+                        <div
+                          className="department-progress-fill"
+                          style={{
+                            width: `${percentage}%`,
+                            background: departmentColors[index % departmentColors.length]
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Recent Employees */}
@@ -184,7 +245,16 @@ function Dashboard() {
                         <td>{emp.email}</td>
                         <td>{emp.department}</td>
                         <td>{emp.designation}</td>
-                        <td>{emp.status}</td>
+                        <td>
+                          <span className={
+                            emp.status?.toLowerCase() === 'active'
+                              ? 'employee-status-badge active'
+                              : 'employee-status-badge inactive'
+                          }>
+                            <span className="status-dot" />
+                            {emp.status || 'Unknown'}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -194,7 +264,6 @@ function Dashboard() {
           </div>
         </>
       )}
-
     </div>
   );
 }
