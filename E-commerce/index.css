@@ -482,4 +482,13 @@ html {
 .action_container:hover {
     color: #ff3f6c;
     transform: translateY(-3px);
+}/* Search Icon Hover Effect */
+.search_icon {
+    transition: background-color 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+}
+
+.search_icon:hover {
+    background-color: #ff3f6c;
+    color: #ffffff;
 }
