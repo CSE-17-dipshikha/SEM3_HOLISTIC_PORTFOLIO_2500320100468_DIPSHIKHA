@@ -1,0 +1,264 @@
+
+import { useState } from 'react';
+import { FaPlus, FaSearch, FaEdit, FaTrash } from 'react-icons/fa';
+
+function Employees() {
+  const [employees, setEmployees] = useState(() => {
+    return JSON.parse(localStorage.getItem('hrms_employees') || '[]');
+  });
+
+  const [search, setSearch] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState(null);
+
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    department: '',
+    designation: '',
+    salary: '',
+    status: 'Active'
+  });
+
+  const saveEmployees = (data) => {
+    setEmployees(data);
+    localStorage.setItem('hrms_employees', JSON.stringify(data));
+  };
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (editId !== null) {
+      const updated = employees.map((emp) =>
+        emp.id === editId ? { ...form, id: editId } : emp
+      );
+      saveEmployees(updated);
+    } else {
+      const newEmployee = {
+        ...form,
+        id: Date.now()
+      };
+      saveEmployees([...employees, newEmployee]);
+    }
+
+    resetForm();
+  };
+
+  const resetForm = () => {
+    setForm({
+      name: '',
+      email: '',
+      phone: '',
+      department: '',
+      designation: '',
+      salary: '',
+      status: 'Active'
+    });
+    setEditId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (emp) => {
+    setForm({
+      name: emp.name,
+      email: emp.email,
+      phone: emp.phone,
+      department: emp.department,
+      designation: emp.designation,
+      salary: emp.salary,
+      status: emp.status
+    });
+    setEditId(emp.id);
+    setShowForm(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm('Are you sure you want to delete this employee?')) {
+      saveEmployees(employees.filter((emp) => emp.id !== id));
+    }
+  };
+
+  const filteredEmployees = employees.filter((emp) =>
+    `${emp.name} ${emp.email} ${emp.department} ${emp.designation}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  return (
+    <div>
+      <div className="welcome-section">
+        <div>
+          <h2>Employee Management</h2>
+          <p>Manage your organization's employees.</p>
+        </div>
+
+        <button
+          className="primary-btn"
+          onClick={() => {
+            resetForm();
+            setShowForm(true);
+          }}
+        >
+          <FaPlus /> Add Employee
+        </button>
+      </div>
+
+      <div className="content-card">
+        <div className="employee-toolbar">
+          <h5>All Employees ({employees.length})</h5>
+
+          <div className="search-box">
+            <FaSearch />
+            <input
+              type="text"
+              placeholder="Search employees..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {showForm && (
+          <form onSubmit={handleSubmit} className="employee-form">
+            <h5>{editId !== null ? 'Edit Employee' : 'Add New Employee'}</h5>
+
+            <div className="form-grid">
+              <input
+                name="name"
+                placeholder="Full Name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="email"
+                type="email"
+                placeholder="Email Address"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="phone"
+                placeholder="Phone Number"
+                value={form.phone}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="department"
+                placeholder="Department"
+                value={form.department}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="designation"
+                placeholder="Designation"
+                value={form.designation}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="salary"
+                type="number"
+                min="0"
+                placeholder="Monthly Salary"
+                value={form.salary}
+                onChange={handleChange}
+                required
+              />
+
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+              >
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="primary-btn">
+                {editId !== null ? 'Update Employee' : 'Save Employee'}
+              </button>
+
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="table-responsive">
+          <table className="table employee-table">
+            <thead>
+              <tr>
+                <th>NAME</th>
+                <th>EMAIL</th>
+                <th>PHONE</th>
+                <th>DEPARTMENT</th>
+                <th>DESIGNATION</th>
+                <th>SALARY</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredEmployees.map((emp) => (
+                <tr key={emp.id}>
+                  <td><strong>{emp.name}</strong></td>
+                  <td>{emp.email}</td>
+                  <td>{emp.phone}</td>
+                  <td>{emp.department}</td>
+                  <td>{emp.designation}</td>
+                  <td>₹{Number(emp.salary).toLocaleString('en-IN')}</td>
+                  <td>
+                    <span className={emp.status === 'Active' ? 'status-active' : 'status-leave'}>
+                      {emp.status}
+                    </span>
+                  </td>
+                  <td>
+                    <button className="action-btn edit-btn" onClick={() => handleEdit(emp)}>
+                      <FaEdit />
+                    </button>
+
+                    <button className="action-btn delete-btn" onClick={() => handleDelete(emp.id)}>
+                      <FaTrash />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {filteredEmployees.length === 0 && (
+                <tr>
+                  <td colSpan="8" className="text-center py-4">
+                    No employees found. Click Add Employee to create one.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Employees;

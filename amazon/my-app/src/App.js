@@ -33,7 +33,9 @@ export default function App() {
       prevCart.filter((item) => item.id !== id)
     );
   };
-
+  const clearCart = () => {
+  setCart([]);
+};
   // INCREASE QUANTITY
   const increaseQuantity = (id) => {
     setCart((prevCart) =>
@@ -239,6 +241,9 @@ export default function App() {
       {page === "cart" && (
         <div className="center">
           <h2>Your Cart</h2>
+          <button onClick={clearCart} className="remove-btn">
+   Clear Cart
+</button>
 
           {cart.length === 0 ? (
             <p>Cart is empty</p>
