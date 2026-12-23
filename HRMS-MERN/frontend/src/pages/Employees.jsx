@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { FaPlus, FaSearch, FaEdit, FaTrash, FaSync } from 'react-icons/fa';
+import {
+  FaPlus,
+  FaSearch,
+  FaEdit,
+  FaTrash,
+  FaSync,
+  FaDownload
+} from 'react-icons/fa';
 
 import {
   getEmployees,
@@ -190,22 +197,89 @@ function Employees() {
     }
   });
 
+  // Export employees to CSV
+  const handleExportCSV = () => {
+    if (sortedEmployees.length === 0) {
+      alert('No employees available to export!');
+      return;
+    }
+
+    const headers = [
+      'Name',
+      'Email',
+      'Phone',
+      'Department',
+      'Designation',
+      'Salary',
+      'Status'
+    ];
+
+    const rows = sortedEmployees.map((emp) => [
+      emp.name,
+      emp.email,
+      emp.phone,
+      emp.department,
+      emp.designation,
+      emp.salary,
+      emp.status
+    ]);
+
+    const escapeCSV = (value) => {
+      const text = String(value ?? '');
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const csvContent = [
+      headers.map(escapeCSV).join(','),
+      ...rows.map((row) => row.map(escapeCSV).join(','))
+    ].join('\n');
+
+    const blob = new Blob(
+      ['\uFEFF' + csvContent],
+      { type: 'text/csv;charset=utf-8;' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = `employees_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="page employees-page">
 
       <div className="page-header">
         <h1>Employees</h1>
 
-        <button
-          type="button"
-          className="primary-btn"
-          onClick={() => {
-            resetForm();
-            setShowForm(true);
-          }}
-        >
-          <FaPlus /> Add Employee
-        </button>
+        <div className="d-flex gap-2 flex-wrap">
+
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={handleExportCSV}
+          >
+            <FaDownload /> Export CSV
+          </button>
+
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={() => {
+              resetForm();
+              setShowForm(true);
+            }}
+          >
+            <FaPlus /> Add Employee
+          </button>
+
+        </div>
       </div>
 
       {error && (
