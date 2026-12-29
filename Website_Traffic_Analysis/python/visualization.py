@@ -19,7 +19,7 @@ plt.xlabel("Traffic Source")
 plt.ylabel("Total Sessions")
 plt.tight_layout()
 plt.savefig("reports/traffic_source_chart.png")
-plt.show()
+plt.close()
 
 # 2. Top Pages Chart
 page_data = df["page_url"].value_counts()
@@ -31,7 +31,7 @@ plt.xlabel("Website Pages")
 plt.ylabel("Total Visits")
 plt.tight_layout()
 plt.savefig("reports/top_pages_chart.png")
-plt.show()
+plt.close()
 
 # 3. Device Analysis Chart
 device_data = (
@@ -44,7 +44,7 @@ plt.title("Traffic by Device")
 plt.ylabel("")
 plt.tight_layout()
 plt.savefig("reports/device_analysis_chart.png")
-plt.show()
+plt.close()
 
 # 4. Event Analysis Chart
 event_data = df["event_name"].value_counts()
@@ -56,6 +56,6 @@ plt.xlabel("Event Name")
 plt.ylabel("Total Events")
 plt.tight_layout()
 plt.savefig("reports/event_analysis_chart.png")
-plt.show()
+plt.close()
 
 print("All 4 charts created successfully!")
