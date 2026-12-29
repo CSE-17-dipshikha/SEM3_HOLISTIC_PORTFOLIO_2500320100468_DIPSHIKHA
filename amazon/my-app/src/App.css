@@ -258,3 +258,17 @@ button:active {
 .card:hover h3 {
   color: #c45500;
 }
+
+/* Responsive product grid */
+@media (max-width: 768px) {
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+}
