@@ -373,3 +373,12 @@ button:focus-visible, a:focus-visible {
   padding: 5px;
   box-sizing: border-box;
 }
+
+/* Smooth product card transition */
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
