@@ -425,3 +425,14 @@ button:focus-visible, a:focus-visible {
 .card button:hover {
   transform: scale(1.04);
 }
+
+/* Product card layout alignment */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card button {
+  margin-top: auto;
+}
