@@ -480,3 +480,16 @@ button:focus-visible, a:focus-visible {
   min-height: 150px;
   object-position: center;
 }
+
+/* Product card text spacing */
+.card h3 {
+  padding: 0 4px;
+}
+
+.card p {
+  padding: 0 4px;
+}
+
+.card .price {
+  padding: 0 4px;
+}
