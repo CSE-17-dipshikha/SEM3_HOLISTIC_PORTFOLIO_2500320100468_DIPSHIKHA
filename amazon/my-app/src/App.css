@@ -321,3 +321,9 @@ button:active {
 .hero, .products-section {
   animation: fadeIn 0.5s ease-in-out;
 }
+
+/* Keyboard focus accessibility */
+button:focus-visible, a:focus-visible {
+  outline: 3px solid #ff9900;
+  outline-offset: 3px;
+}
