@@ -456,3 +456,10 @@ button:focus-visible, a:focus-visible {
     max-width: 100%;
   }
 }
+
+/* Product card background styling */
+.card {
+  background-color: #ffffff;
+  overflow: hidden;
+  border: 1px solid #eeeeee;
+}
