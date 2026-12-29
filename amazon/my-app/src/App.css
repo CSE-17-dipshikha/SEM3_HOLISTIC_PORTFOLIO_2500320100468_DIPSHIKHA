@@ -272,3 +272,12 @@ button:active {
     grid-template-columns: 1fr;
   }
 }
+
+/* Product section layout improvement */
+.products-section {
+  padding: 20px;
+  margin: 10px auto;
+  max-width: 1400px;
+  box-sizing: border-box;
+}
+
