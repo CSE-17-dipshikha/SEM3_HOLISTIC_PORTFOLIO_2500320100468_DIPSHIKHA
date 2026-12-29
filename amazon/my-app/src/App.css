@@ -382,3 +382,16 @@ button:focus-visible, a:focus-visible {
 .card:hover {
   transform: translateY(-4px);
 }
+
+/* Product card pointer interaction */
+.card {
+  cursor: pointer;
+}
+
+.card img {
+  transition: transform 0.3s ease;
+}
+
+.card:hover img {
+  transform: scale(1.03);
+}
