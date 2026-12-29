@@ -249,3 +249,12 @@ button:active {
   transform: scale(0.97);
   transition: transform 0.1s ease;
 }
+
+/* Product title hover effect */
+.card h3 {
+  transition: color 0.3s ease;
+}
+
+.card:hover h3 {
+  color: #c45500;
+}
