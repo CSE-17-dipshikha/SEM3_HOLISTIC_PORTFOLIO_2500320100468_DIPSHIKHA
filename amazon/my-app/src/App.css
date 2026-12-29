@@ -224,3 +224,13 @@ button:hover {
 .card img:hover {
   transform: scale(1.05);
 }
+
+/* Product button hover effect */
+.card button {
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.card button:hover {
+  background: #e68a00;
+  transform: scale(1.03);
+}
