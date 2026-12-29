@@ -243,3 +243,9 @@ button:hover {
 .card:hover {
   border-color: #ff9900;
 }
+
+/* Button active click effect */
+button:active {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
