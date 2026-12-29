@@ -411,3 +411,17 @@ button:focus-visible, a:focus-visible {
   font-weight: 700;
   margin: 10px 0;
 }
+
+/* Product button styling */
+.card button {
+  border: none;
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.card button:hover {
+  transform: scale(1.04);
+}
