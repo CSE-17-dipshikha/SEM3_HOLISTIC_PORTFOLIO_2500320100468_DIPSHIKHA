@@ -545,3 +545,18 @@ button:focus-visible, a:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Equal height product cards */
+.products {
+  align-items: stretch;
+}
+
+.card {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card button {
+  margin-top: auto;
+}
