@@ -343,3 +343,14 @@ button:focus-visible, a:focus-visible {
   object-fit: contain;
   display: block;
 }
+
+/* Product card spacing */
+.card {
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+.card h3 {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
