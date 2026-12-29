@@ -503,3 +503,16 @@ button:focus-visible, a:focus-visible {
     outline: 1px solid currentColor;
   }
 }
+
+/* Optimize product card animations */
+.card {
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card img, .card button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
