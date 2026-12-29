@@ -234,3 +234,12 @@ button:hover {
   background: #e68a00;
   transform: scale(1.03);
 }
+
+/* Product card border highlight */
+.card {
+  border: 1px solid #eeeeee;
+}
+
+.card:hover {
+  border-color: #ff9900;
+}
