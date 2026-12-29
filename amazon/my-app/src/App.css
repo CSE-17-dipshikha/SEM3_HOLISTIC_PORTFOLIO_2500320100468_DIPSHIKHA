@@ -473,3 +473,10 @@ button:focus-visible, a:focus-visible {
 .products .card {
   height: 100%;
 }
+
+/* Product image loading background */
+.card img {
+  background-color: #f8f8f8;
+  min-height: 150px;
+  object-position: center;
+}
