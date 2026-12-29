@@ -281,3 +281,16 @@ button:active {
   box-sizing: border-box;
 }
 
+
+/* Hero section typography */
+.hero h1 {
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.hero p {
+  font-size: 17px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
