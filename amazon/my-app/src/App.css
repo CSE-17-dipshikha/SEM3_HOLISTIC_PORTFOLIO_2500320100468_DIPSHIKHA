@@ -516,3 +516,11 @@ button:focus-visible, a:focus-visible {
     transform: none !important;
   }
 }
+
+/* Product price alignment */
+.card .price {
+  display: block;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
