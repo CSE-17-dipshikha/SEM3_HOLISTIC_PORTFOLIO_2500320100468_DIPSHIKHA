@@ -493,3 +493,13 @@ button:focus-visible, a:focus-visible {
 .card .price {
   padding: 0 4px;
 }
+
+/* Product card accessibility */
+@media (prefers-contrast: more) {
+  .card {
+    border: 2px solid #333;
+  }
+  .card button {
+    outline: 1px solid currentColor;
+  }
+}
