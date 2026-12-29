@@ -198,3 +198,10 @@ button:hover {
 }
 
 /*
+/* Form input focus effect */
+.form input:focus {
+  outline: none;
+  border: 1px solid #ff9900;
+  box-shadow: 0 0 5px rgba(255, 153, 0, 0.5);
+  transition: all 0.2s ease;
+}
