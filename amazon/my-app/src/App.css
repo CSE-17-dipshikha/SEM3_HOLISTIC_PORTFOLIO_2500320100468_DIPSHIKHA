@@ -205,3 +205,13 @@ button:hover {
   box-shadow: 0 0 5px rgba(255, 153, 0, 0.5);
   transition: all 0.2s ease;
 }
+
+/* Product card hover animation */
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
