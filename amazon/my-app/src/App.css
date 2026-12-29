@@ -463,3 +463,13 @@ button:focus-visible, a:focus-visible {
   overflow: hidden;
   border: 1px solid #eeeeee;
 }
+
+/* Product grid spacing */
+.products {
+  gap: 24px;
+  align-items: stretch;
+}
+
+.products .card {
+  height: 100%;
+}
