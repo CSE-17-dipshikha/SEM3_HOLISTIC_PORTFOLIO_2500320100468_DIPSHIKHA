@@ -294,3 +294,14 @@ button:active {
   line-height: 1.6;
   opacity: 0.9;
 }
+
+/* Results count badge */
+.results-count {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #fff3e0;
+  color: #8a4b08;
+  border-radius: 20px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
